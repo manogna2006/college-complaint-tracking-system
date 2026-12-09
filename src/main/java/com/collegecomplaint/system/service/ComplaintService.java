@@ -11,10 +11,15 @@ import com.collegecomplaint.system.entity.Complaint;
 import com.collegecomplaint.system.entity.ComplaintCategory;
 import com.collegecomplaint.system.entity.ComplaintHistory;
 import com.collegecomplaint.system.entity.ComplaintStatus;
+import com.collegecomplaint.system.entity.Department;
 import com.collegecomplaint.system.entity.User;
+import com.collegecomplaint.system.entity.UrgencyLevel;
 import com.collegecomplaint.system.repository.ComplaintHistoryRepository;
 import com.collegecomplaint.system.repository.ComplaintRepository;
+import com.collegecomplaint.system.repository.DepartmentRepository;
 import com.collegecomplaint.system.repository.UserRepository;
+import com.collegecomplaint.system.service.classification.ClassificationSuggestion;
+import com.collegecomplaint.system.service.classification.ComplaintClassifier;
 
 @Service
 public class ComplaintService {
@@ -26,13 +31,18 @@ public class ComplaintService {
 
 	private final ComplaintRepository complaintRepository;
 	private final ComplaintHistoryRepository complaintHistoryRepository;
+	private final DepartmentRepository departmentRepository;
 	private final UserRepository userRepository;
+	private final ComplaintClassifier complaintClassifier;
 
 	public ComplaintService(ComplaintRepository complaintRepository,
-			ComplaintHistoryRepository complaintHistoryRepository, UserRepository userRepository) {
+			ComplaintHistoryRepository complaintHistoryRepository, DepartmentRepository departmentRepository,
+			UserRepository userRepository, ComplaintClassifier complaintClassifier) {
 		this.complaintRepository = complaintRepository;
 		this.complaintHistoryRepository = complaintHistoryRepository;
+		this.departmentRepository = departmentRepository;
 		this.userRepository = userRepository;
+		this.complaintClassifier = complaintClassifier;
 	}
 
 	@Transactional
@@ -43,6 +53,10 @@ public class ComplaintService {
 		complaint.setTitle(form.getTitle().trim());
 		complaint.setDescription(form.getDescription().trim());
 		complaint.setFinalCategory(form.getCategory());
+		ClassificationSuggestion suggestion = complaintClassifier.classify(complaint.getTitle(), complaint.getDescription());
+		complaint.setSuggestedCategory(suggestion.category());
+		complaint.setSuggestedUrgency(suggestion.urgency());
+		complaint.setSuggestedDepartment(findDepartment(suggestion.departmentName()));
 		complaint.setStatus(ComplaintStatus.SUBMITTED);
 		complaint.setSubmittedBy(student);
 
@@ -96,6 +110,32 @@ public class ComplaintService {
 		return complaintRepository.findById(complaintId).map(this::loadDetails);
 	}
 
+	@Transactional(readOnly = true)
+	public List<Department> findAllDepartments() {
+		return departmentRepository.findAllByOrderByDepartmentNameAsc();
+	}
+
+	@Transactional
+	public SuggestionUpdateResult updateSuggestions(Long complaintId, ComplaintCategory category,
+			UrgencyLevel urgency, Long departmentId) {
+		Optional<Complaint> complaintResult = complaintRepository.findById(complaintId);
+		if (complaintResult.isEmpty()) {
+			return SuggestionUpdateResult.NOT_FOUND;
+		}
+
+		Optional<Department> departmentResult = departmentRepository.findById(departmentId);
+		if (departmentResult.isEmpty()) {
+			return SuggestionUpdateResult.INVALID_DEPARTMENT;
+		}
+
+		Complaint complaint = complaintResult.get();
+		complaint.setSuggestedCategory(category);
+		complaint.setSuggestedUrgency(urgency);
+		complaint.setSuggestedDepartment(departmentResult.get());
+		complaintRepository.save(complaint);
+		return SuggestionUpdateResult.UPDATED;
+	}
+
 	@Transactional
 	public StatusUpdateResult updateStatus(Long complaintId, ComplaintStatus newStatus,
 			String remarks, String authenticatedEmail) {
@@ -130,6 +170,12 @@ public class ComplaintService {
 				complaintHistoryRepository.findByComplaint_IdOrderByChangedAtAsc(complaint.getId()));
 	}
 
+	private Department findDepartment(String departmentName) {
+		return departmentRepository.findAllByDepartmentNameIgnoreCaseOrderByIdAsc(departmentName).stream()
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("The suggested department is not configured: " + departmentName));
+	}
+
 	private User findAuthenticatedUser(String authenticatedEmail) {
 		return userRepository.findByEmailIgnoreCase(UserService.normalizeEmail(authenticatedEmail))
 				.orElseThrow(() -> new IllegalStateException("The authenticated account could not be found."));
@@ -147,6 +193,12 @@ public class ComplaintService {
 	public enum StatusUpdateResult {
 		UPDATED,
 		UNCHANGED,
+		NOT_FOUND
+	}
+
+	public enum SuggestionUpdateResult {
+		UPDATED,
+		INVALID_DEPARTMENT,
 		NOT_FOUND
 	}
 }

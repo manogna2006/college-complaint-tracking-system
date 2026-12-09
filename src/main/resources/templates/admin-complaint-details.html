@@ -20,6 +20,8 @@
 	<a class="text-decoration-none" th:href="@{/admin/complaints}">&larr; Back to all complaints</a>
 	<div class="alert alert-success mt-3" role="status" th:if="${statusMessage}"
 		 th:text="${statusMessage}"></div>
+	<div class="alert alert-success mt-3" role="status" th:if="${suggestionMessage}"
+		 th:text="${suggestionMessage}"></div>
 	<div class="row g-4 mt-1">
 		<div class="col-lg-7">
 			<section class="card border-0 shadow-sm">
@@ -72,6 +74,49 @@
 		</div>
 
 		<div class="col-lg-5">
+			<section class="card border-0 shadow-sm mb-4">
+				<div class="card-body p-4">
+					<h2 class="h5">Classifier suggestions</h2>
+					<form th:action="@{/admin/complaints/{id}/suggestions(id=${complaint.id})}"
+						  th:object="${suggestionUpdateForm}" method="post" novalidate>
+						<div class="mb-3">
+							<label class="form-label" for="suggestedCategory">Suggested category</label>
+							<select class="form-select" th:field="*{category}" id="suggestedCategory" required
+									th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+								<option value="">Select a category</option>
+								<option th:each="category : ${categories}" th:value="${category}"
+										th:text="${category}"></option>
+							</select>
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('category')}"
+								 th:errors="*{category}"></div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="suggestedUrgency">Suggested urgency</label>
+							<select class="form-select" th:field="*{urgency}" id="suggestedUrgency" required
+									th:classappend="${#fields.hasErrors('urgency')} ? 'is-invalid'">
+								<option value="">Select urgency</option>
+								<option th:each="urgency : ${urgencyLevels}" th:value="${urgency}"
+										th:text="${urgency}"></option>
+							</select>
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('urgency')}"
+								 th:errors="*{urgency}"></div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="suggestedDepartment">Suggested department</label>
+							<select class="form-select" th:field="*{departmentId}" id="suggestedDepartment" required
+									th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+								<option value="">Select a department</option>
+								<option th:each="department : ${departments}" th:value="${department.id}"
+										th:text="${department.departmentName}"></option>
+							</select>
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('departmentId')}"
+								 th:errors="*{departmentId}"></div>
+						</div>
+						<button class="btn btn-outline-primary" type="submit">Save suggestions</button>
+					</form>
+				</div>
+			</section>
+
 			<section class="card border-0 shadow-sm">
 				<div class="card-body p-4">
 					<h2 class="h5">Update status</h2>
