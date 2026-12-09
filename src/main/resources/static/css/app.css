@@ -1,0 +1,45 @@
+:root {
+	color-scheme: light;
+	--page-background: #f3f6fb;
+	--brand-color: #244b85;
+}
+
+body {
+	background: var(--page-background);
+	color: #1d2939;
+	min-height: 100vh;
+}
+
+.auth-page {
+	align-items: center;
+	display: flex;
+}
+
+.auth-container {
+	max-width: 520px;
+	padding-bottom: 2rem;
+	padding-top: 2rem;
+}
+
+.auth-card {
+	border: 0;
+	border-radius: 1rem;
+}
+
+.eyebrow {
+	color: var(--brand-color);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	margin-bottom: 0.5rem;
+}
+
+.page-container {
+	padding-bottom: 3rem;
+	padding-top: 3rem;
+}
+
+.btn-primary {
+	background-color: var(--brand-color);
+	border-color: var(--brand-color);
+}

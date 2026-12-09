@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Admin dashboard | College Support</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar bg-white border-bottom">
+	<div class="container">
+		<a class="navbar-brand fw-semibold" th:href="@{/admin/dashboard}">College Support</a>
+		<form th:action="@{/logout}" method="post">
+			<button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button>
+		</form>
+	</div>
+</nav>
+<main class="container page-container">
+	<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+		<div>
+			<p class="eyebrow">ADMINISTRATION</p>
+			<h1 class="h2 mb-1">Complaint overview</h1>
+			<p class="text-secondary mb-0">Review submitted issues and their current status.</p>
+		</div>
+		<a class="btn btn-primary" th:href="@{/admin/complaints}">View all complaints</a>
+	</div>
+
+	<div class="row g-3">
+		<div class="col-sm-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+			<p class="text-secondary mb-1">Total complaints</p>
+			<p class="display-6 mb-0" th:text="${totalComplaints}">0</p>
+		</div></div></div>
+		<div class="col-sm-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+			<p class="text-secondary mb-1">Submitted</p>
+			<p class="display-6 mb-0" th:text="${submittedComplaints}">0</p>
+		</div></div></div>
+		<div class="col-sm-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+			<p class="text-secondary mb-1">In progress</p>
+			<p class="display-6 mb-0" th:text="${inProgressComplaints}">0</p>
+		</div></div></div>
+		<div class="col-sm-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+			<p class="text-secondary mb-1">Resolved</p>
+			<p class="display-6 mb-0" th:text="${resolvedComplaints}">0</p>
+		</div></div></div>
+	</div>
+</main>
+</body>
+</html>

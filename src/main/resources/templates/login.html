@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Sign in | College Support</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body class="auth-page">
+<main class="container auth-container">
+	<section class="card auth-card shadow-sm">
+		<div class="card-body p-4 p-md-5">
+			<p class="eyebrow">COLLEGE SUPPORT</p>
+			<h1 class="h3 mb-2">Welcome back</h1>
+			<p class="text-secondary mb-4">Sign in to continue to your dashboard.</p>
+
+			<div class="alert alert-danger" role="alert" th:if="${param.error}">
+				Email or password is incorrect.
+			</div>
+			<div class="alert alert-success" role="status" th:if="${param.logout}">
+				You have been signed out.
+			</div>
+			<div class="alert alert-success" role="status" th:if="${param.registered}">
+				Your student account was created. You can now sign in.
+			</div>
+
+			<form th:action="@{/login}" method="post">
+				<div class="mb-3">
+					<label class="form-label" for="username">Email</label>
+					<input class="form-control" id="username" name="username" type="email"
+						   autocomplete="email" required autofocus>
+				</div>
+				<div class="mb-4">
+					<label class="form-label" for="password">Password</label>
+					<input class="form-control" id="password" name="password" type="password"
+						   autocomplete="current-password" required>
+				</div>
+				<button class="btn btn-primary w-100" type="submit">Sign in</button>
+			</form>
+			<p class="text-center text-secondary mt-4 mb-0">
+				New student? <a th:href="@{/register}">Create an account</a>
+			</p>
+		</div>
+	</section>
+</main>
+</body>
+</html>
